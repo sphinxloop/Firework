@@ -2,18 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Return Deflection: Concept Sketch</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>Order #NL-10482 – Northline</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            accent: {
-              50: '#fff7ed', 100: '#ffedd5', 200: '#fed7aa',
-              500: '#f97316', 600: '#ea580c', 700: '#c2410c'
-            }
+            brand: { DEFAULT: '#FF5A1F', dark: '#E54810' },
+            ink: '#111111'
           },
           fontFamily: {
             sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif']
@@ -22,229 +24,402 @@
       }
     };
   </script>
-  <style>
-    .fade-in { animation: fadeIn .35s ease-out both; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  <style type="text/tailwindcss">
+    @layer components {
+      .btn { @apply inline-flex items-center justify-center w-full h-12 px-5 rounded-full text-[15px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2; }
+      .btn-primary { @apply bg-ink text-white hover:bg-black disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed; }
+      .btn-secondary { @apply bg-white text-ink border border-gray-300 hover:border-ink; }
+      .eyebrow { @apply text-[13px] text-gray-500; }
+      .h1 { @apply mt-1 text-[22px] leading-[1.25] font-semibold tracking-tight text-ink focus:outline-none; }
+      .rule { @apply mt-8 pt-6 border-t border-gray-100; }
+    }
+    body { font-feature-settings: 'cv11', 'ss01'; }
+    .anim-forward { animation: inFromRight .28s cubic-bezier(.2,.8,.2,1) both; }
+    .anim-back    { animation: inFromLeft  .28s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes inFromRight { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+    @keyframes inFromLeft  { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .anim-forward, .anim-back { animation: none; } }
   </style>
 </head>
-<body class="bg-white text-gray-900 font-sans antialiased">
+<body class="bg-[#F2F2F0] text-ink font-sans antialiased">
 
-  <!-- Banner -->
-  <div class="bg-accent-50 border-b border-accent-100">
-    <p class="max-w-3xl mx-auto px-5 py-3 text-center text-sm text-accent-700">
-      <span class="font-semibold">Concept sketch:</span> Firework video inside a returns portal. Not a product proposal.
-    </p>
-  </div>
+  <div class="sm:min-h-[100dvh] sm:flex sm:flex-col sm:items-center sm:justify-center sm:py-10">
 
-  <main class="max-w-xl mx-auto px-5 py-12 sm:py-16">
+    <!-- Device frame (frame only shows from sm up; on a real phone the app is full screen) -->
+    <div class="sm:w-[390px] sm:h-[min(844px,calc(100dvh-150px))] sm:min-h-[640px] sm:rounded-[56px] sm:bg-[#111] sm:p-[11px] sm:shadow-[0_40px_80px_-30px_rgba(0,0,0,0.35)]">
+      <div id="app" class="relative h-[100dvh] sm:h-full sm:rounded-[45px] overflow-hidden bg-white flex flex-col">
 
-    <!-- Header -->
-    <header class="mb-10">
-      <p class="text-xs font-medium uppercase tracking-widest text-gray-400">Returns portal</p>
-      <h1 class="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight">Start a return</h1>
-    </header>
+        <!-- Status bar (frame only) -->
+        <div class="hidden sm:flex relative h-12 flex-none items-center justify-between px-8 pt-1 text-[15px] font-semibold" aria-hidden="true">
+          <span>9:41</span>
+          <span class="absolute left-1/2 top-[10px] -translate-x-1/2 w-[118px] h-[34px] rounded-full bg-black"></span>
+          <span class="flex items-center gap-1.5">
+            <svg viewBox="0 0 18 12" class="w-[18px] h-3" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+            <svg viewBox="0 0 16 12" class="w-4 h-3" fill="currentColor"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.2-1.2A10 10 0 0 0 8 .5 10 10 0 0 0 .8 3.4L2 4.6a8.4 8.4 0 0 1 6-2.4Zm0 3.4c1.4 0 2.6.5 3.6 1.4l1.2-1.2A6.8 6.8 0 0 0 8 3.9a6.8 6.8 0 0 0-4.8 1.9L4.4 7A5.1 5.1 0 0 1 8 5.6Zm0 3.4c.5 0 1 .2 1.3.5L8 10.8 6.7 9.5c.3-.3.8-.5 1.3-.5Z"/></svg>
+            <svg viewBox="0 0 27 12" class="w-[27px] h-3" fill="none"><rect x=".5" y=".5" width="22" height="11" rx="3.5" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="19" height="8" rx="2" fill="currentColor"/><path d="M24.5 4v4c.8-.3 1.5-1.1 1.5-2s-.7-1.7-1.5-2Z" fill="currentColor" opacity=".4"/></svg>
+          </span>
+        </div>
 
-    <!-- Product card -->
-    <section class="flex items-center gap-5 rounded-2xl border border-gray-200 p-5" aria-label="Product">
-      <div class="shrink-0 w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-gray-100 flex items-center justify-center" aria-hidden="true">
-        <svg viewBox="0 0 64 64" class="w-12 h-12 sm:w-14 sm:h-14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <path class="text-gray-400" d="M24 14v-2a8 8 0 0 1 16 0v2" />
-          <rect class="text-gray-500" x="14" y="14" width="36" height="42" rx="8" />
-          <path class="text-gray-400" d="M14 32h36" />
-          <rect class="text-accent-500" x="26" y="38" width="12" height="8" rx="2" />
-        </svg>
-      </div>
-      <div class="min-w-0">
-        <h2 class="text-lg font-semibold">Commuter Backpack</h2>
-        <p class="mt-1 text-sm text-gray-500">Fits laptops up to 15.6 inches</p>
-        <p class="mt-2 text-xs text-gray-400">Order #10482 · Delivered 3 days ago</p>
-      </div>
-    </section>
+        <!-- App header -->
+        <header class="flex-none grid grid-cols-[48px_1fr_48px] items-center h-14 px-2 border-b border-gray-100">
+          <button id="back" type="button" class="invisible w-10 h-10 ml-1 flex items-center justify-center rounded-full hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand" aria-label="Back">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <p class="text-center text-[14px] font-semibold tracking-[0.32em] pl-[0.32em]">NORTHLINE</p>
+          <button type="button" class="w-10 h-10 mr-1 justify-self-end flex items-center justify-center rounded-full hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand" aria-label="Account">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+          </button>
+        </header>
 
-    <!-- Step 1 -->
-    <section class="mt-12" aria-labelledby="step1-title">
-      <p class="text-xs font-medium uppercase tracking-widest text-accent-600">Step 1</p>
-      <h3 id="step1-title" class="mt-2 text-lg font-semibold">Why are you returning this?</h3>
-      <div id="reasons" class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup" aria-labelledby="step1-title"></div>
-    </section>
+        <main id="scroller" class="flex-1 overflow-y-auto overscroll-contain">
 
-    <!-- Step 2 -->
-    <section id="step2" class="mt-12 hidden" aria-labelledby="step2-title" aria-live="polite">
-      <p class="text-xs font-medium uppercase tracking-widest text-accent-600">Step 2</p>
-      <h3 id="step2-title" class="mt-2 text-lg font-semibold">Before you send it back</h3>
+          <!-- Screen 1: Order details -->
+          <section data-screen="order" aria-labelledby="order-title">
+            <div class="px-5 pt-6 pb-10">
+              <p class="eyebrow">Placed 28 Nov 2026</p>
+              <h1 id="order-title" class="h1" tabindex="-1">Order #NL-10482</h1>
 
-      <div class="mt-5 rounded-2xl border border-gray-200 overflow-hidden">
-        <div id="video-slot" class="relative aspect-video bg-gray-900"></div>
-        <div class="p-5">
-          <p id="video-title" class="font-semibold"></p>
-          <p id="video-sub" class="mt-1 text-sm text-gray-500"></p>
+              <div id="order-notice" class="hidden mt-5 flex items-center gap-2.5 rounded-xl bg-gray-50 px-4 py-3 text-[14px]">
+                <span class="w-1.5 h-1.5 rounded-full bg-brand flex-none" aria-hidden="true"></span>
+                <span id="order-notice-text"></span>
+              </div>
+
+              <!-- Delivery status -->
+              <div class="mt-6">
+                <div class="flex items-center gap-2">
+                  <svg viewBox="0 0 20 20" class="w-[18px] h-[18px] text-ink" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.7-9.3a1 1 0 0 0-1.4-1.4L9 10.6 7.7 9.3a1 1 0 0 0-1.4 1.4l2 2a1 1 0 0 0 1.4 0l4-4Z" clip-rule="evenodd"/></svg>
+                  <p class="text-[15px] font-semibold">Delivered 3 Dec</p>
+                </div>
+                <p class="mt-1 text-[14px] text-gray-500">Left at front door · Bengaluru</p>
+                <div class="mt-4 grid grid-cols-4 gap-1" aria-hidden="true">
+                  <span class="h-1 rounded-full bg-brand"></span><span class="h-1 rounded-full bg-brand"></span><span class="h-1 rounded-full bg-brand"></span><span class="h-1 rounded-full bg-brand"></span>
+                </div>
+                <div class="mt-2 grid grid-cols-4 text-[11px] text-gray-500" aria-hidden="true">
+                  <span>Confirmed</span><span class="text-center">Shipped</span><span class="text-center">Out for delivery</span><span class="text-right">Delivered</span>
+                </div>
+
+                <ol id="tracking" hidden class="mt-6 relative border-l border-gray-200 ml-1.5 space-y-5">
+                  <li class="pl-5 relative"><span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-brand"></span><p class="text-[14px] font-medium">Delivered</p><p class="text-[13px] text-gray-500">3 Dec, 2:14 pm · Bengaluru</p></li>
+                  <li class="pl-5 relative"><span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-gray-300"></span><p class="text-[14px] font-medium">Out for delivery</p><p class="text-[13px] text-gray-500">3 Dec, 9:02 am · Bengaluru</p></li>
+                  <li class="pl-5 relative"><span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-gray-300"></span><p class="text-[14px] font-medium">Shipped</p><p class="text-[13px] text-gray-500">30 Nov · Northline warehouse, Mumbai</p></li>
+                  <li class="pl-5 relative"><span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-gray-300"></span><p class="text-[14px] font-medium">Order confirmed</p><p class="text-[13px] text-gray-500">28 Nov</p></li>
+                </ol>
+              </div>
+
+              <!-- Line item -->
+              <div class="rule flex gap-4">
+                <img data-product-img alt="Commuter Backpack 24L in Charcoal" class="w-20 h-20 flex-none rounded-xl object-cover bg-gray-100" />
+                <div class="flex-1 min-w-0">
+                  <p class="text-[15px] font-medium leading-snug">Commuter Backpack 24L</p>
+                  <p class="mt-0.5 text-[14px] text-gray-500">Charcoal · Qty 1</p>
+                </div>
+                <p class="text-[15px] font-medium tabular-nums">₹4,499</p>
+              </div>
+
+              <div id="order-actions" class="mt-6 grid grid-cols-2 gap-3">
+                <button id="track" type="button" class="btn btn-secondary" aria-controls="tracking" aria-expanded="false">Track order</button>
+                <button id="start-return" type="button" class="btn btn-primary">Start a return</button>
+              </div>
+              <p class="mt-3 text-[13px] text-gray-500">Free returns until 2 Jan</p>
+
+              <!-- Summary -->
+              <dl class="rule space-y-2 text-[14px]">
+                <div class="flex justify-between"><dt class="text-gray-500">Subtotal</dt><dd class="tabular-nums">₹4,499</dd></div>
+                <div class="flex justify-between"><dt class="text-gray-500">Shipping</dt><dd>Free</dd></div>
+                <div class="flex justify-between pt-2 text-[15px] font-semibold"><dt>Total</dt><dd class="tabular-nums">₹4,499</dd></div>
+                <p class="text-[13px] text-gray-500">Paid with UPI</p>
+              </dl>
+
+              <div class="rule">
+                <h2 class="text-[14px] font-semibold">Delivery address</h2>
+                <p class="mt-2 text-[14px] leading-relaxed text-gray-600">Aarav Mehta<br />14, 12th Main, Indiranagar 2nd Stage<br />Bengaluru 560038</p>
+              </div>
+
+              <p class="rule text-[14px] text-gray-600">Need help with this order? <a href="#" class="text-ink underline underline-offset-4">Contact us</a></p>
+            </div>
+          </section>
+
+          <!-- Screen 2: Start a return -->
+          <section data-screen="reason" hidden aria-labelledby="reason-title">
+            <div class="min-h-full flex flex-col">
+              <div class="flex-1 px-5 pt-6 pb-8">
+                <p class="eyebrow">Order #NL-10482</p>
+                <h1 id="reason-title" class="h1" tabindex="-1">Start a return</h1>
+
+                <div class="mt-6 flex items-center gap-3">
+                  <img data-product-img alt="" class="w-14 h-14 flex-none rounded-lg object-cover bg-gray-100" />
+                  <div class="flex-1 min-w-0">
+                    <p class="text-[14px] font-medium">Commuter Backpack 24L</p>
+                    <p class="text-[13px] text-gray-500">Charcoal · ₹4,499</p>
+                  </div>
+                </div>
+
+                <fieldset class="mt-8">
+                  <legend class="text-[15px] font-semibold">Why are you returning this?</legend>
+                  <div id="reasons" class="mt-4 rounded-2xl border border-gray-200 divide-y divide-gray-200 overflow-hidden"></div>
+                </fieldset>
+              </div>
+              <div class="sticky bottom-0 bg-white border-t border-gray-100 px-5 pt-4 pb-5">
+                <button id="continue" type="button" class="btn btn-primary" disabled>Continue</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Screen 3: Before you go -->
+          <section data-screen="before" hidden aria-labelledby="before-title">
+            <div class="px-5 pt-6 pb-10">
+              <p class="eyebrow">Before you go</p>
+              <h1 id="before-title" class="h1" tabindex="-1"></h1>
+              <p id="before-body" class="mt-2 text-[15px] leading-relaxed text-gray-600"></p>
+
+              <div class="mt-5 relative aspect-square rounded-2xl overflow-hidden bg-gray-100">
+                <video id="video" class="absolute inset-0 w-full h-full object-cover" muted autoplay playsinline loop controls preload="metadata"></video>
+                <div id="video-fallback" hidden class="absolute inset-0">
+                  <img data-product-img alt="" class="absolute inset-0 w-full h-full object-cover" />
+                  <span class="absolute inset-0 bg-black/20"></span>
+                  <span class="absolute inset-0 flex items-center justify-center">
+                    <span class="w-16 h-16 rounded-full bg-white flex items-center justify-center shadow-sm">
+                      <svg viewBox="0 0 24 24" class="w-6 h-6 ml-1 text-ink" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>
+                    </span>
+                  </span>
+                </div>
+              </div>
+              <p class="mt-2 flex items-center gap-1.5 text-[11px] text-gray-400">
+                <span class="w-1 h-1 rounded-full bg-brand" aria-hidden="true"></span>Video by Firework
+              </p>
+
+              <div class="mt-7 space-y-3">
+                <button type="button" data-outcome="keep" class="btn btn-primary">I’ll keep it</button>
+                <button type="button" data-outcome="exchange" id="exchange-btn" class="btn btn-secondary"></button>
+                <button type="button" data-outcome="return" class="w-full py-3 text-[15px] text-gray-600 underline underline-offset-4 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-full">Continue with return</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Screen 4: Outcome -->
+          <section data-screen="outcome" hidden aria-labelledby="outcome-title">
+            <div class="px-5 pt-10 pb-10">
+              <span id="outcome-icon" class="w-12 h-12 rounded-full bg-brand text-white flex items-center justify-center" aria-hidden="true"></span>
+              <h1 id="outcome-title" class="h1 mt-5" tabindex="-1"></h1>
+              <p id="outcome-body" class="mt-2 text-[15px] leading-relaxed text-gray-600"></p>
+
+              <dl id="outcome-rows" class="mt-8 rounded-2xl border border-gray-200 divide-y divide-gray-100 text-[14px]"></dl>
+              <p id="outcome-note" class="mt-5 text-[13px] leading-relaxed text-gray-500"></p>
+
+              <button id="done" type="button" class="btn btn-primary mt-8">Back to order</button>
+            </div>
+          </section>
+        </main>
+
+        <!-- Home indicator (frame only) -->
+        <div class="hidden sm:flex flex-none h-6 items-center justify-center" aria-hidden="true">
+          <span class="w-32 h-[5px] rounded-full bg-ink"></span>
         </div>
       </div>
-      <p class="mt-3 flex items-center gap-2 text-xs text-gray-400">
-        <span class="inline-block w-1.5 h-1.5 rounded-full bg-accent-500" aria-hidden="true"></span>
-        Video matched by Firework using product ID + return reason
-      </p>
-    </section>
-
-    <!-- Step 3 -->
-    <section id="step3" class="mt-12 hidden" aria-labelledby="step3-title">
-      <p class="text-xs font-medium uppercase tracking-widest text-accent-600">Step 3</p>
-      <h3 id="step3-title" class="mt-2 text-lg font-semibold">What would you like to do?</h3>
-      <div id="actions" class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
-
-      <div id="outcome" class="mt-6 hidden rounded-2xl bg-gray-50 p-5" aria-live="polite">
-        <p id="outcome-msg" class="font-medium"></p>
-        <p class="mt-3 flex items-center gap-2 text-xs text-gray-500">
-          <svg viewBox="0 0 20 20" class="w-4 h-4 text-accent-500" fill="currentColor" aria-hidden="true">
-            <path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0L3.3 9.7a1 1 0 1 1 1.4-1.4l3.8 3.8 6.8-6.8a1 1 0 0 1 1.4 0Z" clip-rule="evenodd" />
-          </svg>
-          Outcome logged for reporting
-        </p>
-      </div>
-
-      <button id="reset" type="button" class="mt-6 text-sm text-gray-400 underline underline-offset-4 hover:text-gray-600">Start over</button>
-    </section>
-  </main>
-
-  <!-- Behind the scenes -->
-  <section class="border-t border-gray-100 bg-gray-50/60" aria-labelledby="bts-title">
-    <div class="max-w-5xl mx-auto px-5 py-16">
-      <h2 id="bts-title" class="text-xl sm:text-2xl font-semibold tracking-tight text-center">What happens behind the scenes</h2>
-      <ol id="flow" class="mt-10 flex flex-col lg:flex-row items-stretch lg:items-center gap-0"></ol>
     </div>
-  </section>
 
-  <footer class="py-10 text-center text-xs text-gray-400">Concept sketch. All data is illustrative.</footer>
+    <!-- How it works -->
+    <div class="px-6 py-8 sm:pt-7 sm:pb-0 max-w-[620px] mx-auto text-center">
+      <p class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[12px] text-gray-500">
+        <span class="font-semibold text-gray-700">How it works:</span>
+        <span>Returns portal sends product + reason</span>
+        <svg viewBox="0 0 16 16" class="w-3 h-3 text-gray-400" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+        <span>Firework returns the matching video</span>
+        <svg viewBox="0 0 16 16" class="w-3 h-3 text-gray-400" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+        <span>outcome logged</span>
+      </p>
+      <p class="mt-2 text-[11px] text-gray-400">
+        Northline is a fictional brand. ·
+        <button id="restart" type="button" class="underline underline-offset-2 hover:text-gray-600">Restart</button>
+      </p>
+    </div>
+  </div>
 
   <script>
-    // Paste a stock MP4 URL here to replace the placeholder with a real video.
-    const VIDEO_URL = '';
+    const PRODUCT_IMG = 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800&q=80&auto=format&fit=crop';
+    const VIDEO_SRC = '/fit-video.mp4';
 
-    const REASONS = [
-      { id: 'laptop',  label: "Laptop doesn't fit",   title: 'How to fit a 15.6-inch laptop',          sub: 'Use the padded rear sleeve and loosen the side compression straps.', length: '0:42' },
-      { id: 'small',   label: 'Smaller than expected', title: 'See how much it really holds',           sub: 'A full day’s commute packed in under a minute.',                      length: '0:55' },
-      { id: 'colour',  label: 'Colour looks different', title: 'The colour in natural daylight',         sub: 'How the fabric looks outdoors, indoors and under office lighting.', length: '0:30' },
-      { id: 'other',   label: 'Other',                 title: 'Getting the most from your backpack',    sub: 'A quick tour of every pocket and feature.',                           length: '1:10' }
-    ];
+    const ORDER = { id: 'NL-10482', productId: 'NL-CB24-CHR', product: 'Commuter Backpack 24L', variant: 'Charcoal', price: '₹4,499' };
 
-    const ACTIONS = [
-      { id: 'keep',     label: 'Keep it',         primary: true,  msg: 'Great, you’re keeping it. No return has been created.' },
-      { id: 'exchange', label: 'Exchange size',   primary: false, msg: 'Exchange started. We’ll email a prepaid label for the larger size.' },
-      { id: 'return',   label: 'Continue return', primary: false, msg: 'Return started. Your refund will be issued once the item arrives.' }
-    ];
+    const SIZE_UP = { label: 'Exchange for the 28L', item: 'Commuter Backpack 28L', variant: 'Charcoal' };
+    const REASONS = {
+      laptop: { label: 'Laptop doesn’t fit',     title: 'Most laptops up to 15.6″ fit, here’s how',
+                body: 'Slide it into the padded rear sleeve first, then loosen the side compression straps for the last few centimetres.', exchange: SIZE_UP },
+      small:  { label: 'Smaller than expected',  title: 'It holds more than it looks, here’s a full day packed',
+                body: 'A 15.6″ laptop, charger, lunch, a light jacket and a 1L bottle, with room to spare.', exchange: SIZE_UP },
+      colour: { label: 'Colour looks different', title: 'Charcoal reads darker on screens, here it is in daylight',
+                body: 'The same bag indoors, outdoors and under office lighting.', exchange: { label: 'Exchange for Sand', item: 'Commuter Backpack 24L', variant: 'Sand' } },
+      mind:   { label: 'Changed my mind',        title: 'Before you send it back, a quick look at what it does',
+                body: 'Forty seconds on the hidden pockets, the luggage pass-through and the weatherproof base.', exchange: SIZE_UP }
+    };
 
-    const FLOW = [
-      'Shopper picks reason',
-      'Returns platform sends product ID + reason',
-      'Firework returns matched video',
-      'Portal shows video + options',
-      'Outcome logged and reported'
-    ];
+    const ICONS = {
+      check:  '<svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+      swap:   '<svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg>',
+      parcel: '<svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5v-9Z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/></svg>'
+    };
 
+    function outcomeFor(id, reason) {
+      const ex = reason.exchange;
+      const exName = ex.variant === 'Charcoal' ? ex.item : `${ex.item} in ${ex.variant}`;
+      return {
+        keep: {
+          icon: ICONS.check, title: 'Great, enjoy your backpack',
+          body: 'We’ve cancelled your return, so there’s nothing else to do.',
+          rows: [['Order', '#' + ORDER.id], ['Item', `${ORDER.product} – ${ORDER.variant}`], ['Return', 'Cancelled']],
+          note: 'The fit video stays in your order details if you need it again.',
+          notice: null
+        },
+        exchange: {
+          icon: ICONS.swap, title: 'Exchange requested',
+          body: `${exName} ships in 2 days.`,
+          rows: [['Exchange ID', 'EX-20931'], ['New item', `${ex.item} – ${ex.variant}`], ['Ships by', 'Sun, 13 Dec'], ['Price difference', 'None']],
+          note: 'Our courier will collect your 24L when they deliver the new one. We’ll email tracking details once it ships.',
+          notice: { text: 'Exchange in progress · Ships by Sun, 13 Dec' }
+        },
+        return: {
+          icon: ICONS.parcel, title: 'Return confirmed',
+          body: 'A courier will collect it from your delivery address.',
+          rows: [['Return ID', 'RT-58217'], ['Pickup', 'Mon, 14 Dec · 10 am – 6 pm'], ['Address', 'Indiranagar, Bengaluru 560038'], ['Refund', `${ORDER.price} to UPI`]],
+          note: 'Pack the backpack in its original packaging with the tags on. Refunds reach your account 5–7 days after pickup.',
+          notice: { text: 'Return in progress · Pickup Mon, 14 Dec' }
+        }
+      }[id];
+    }
+
+    // ---------- State & navigation ----------
     const $ = (id) => document.getElementById(id);
-    let selectedReason = null;
+    const screens = Object.fromEntries([...document.querySelectorAll('[data-screen]')].map(s => [s.dataset.screen, s]));
+    const state = { stack: ['order'], reason: null, outcome: null };
+    window.outcomeLog = [];
 
-    const baseBtn = 'w-full rounded-xl border px-4 py-3.5 text-left text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2';
-    const idleReason = 'border-gray-200 bg-white text-gray-800 hover:border-gray-300 hover:bg-gray-50';
-    const activeReason = 'border-accent-500 bg-accent-50 text-accent-700';
+    function show(name, dir) {
+      Object.entries(screens).forEach(([key, el]) => { el.hidden = key !== name; el.classList.remove('anim-forward', 'anim-back'); });
+      const el = screens[name];
+      void el.offsetWidth;
+      el.classList.add(dir === 'back' ? 'anim-back' : 'anim-forward');
+      $('scroller').scrollTop = 0;
+      $('back').classList.toggle('invisible', name === 'order');
 
-    function renderReasons() {
-      $('reasons').innerHTML = REASONS.map(r => {
-        const active = r.id === selectedReason;
-        return `<button type="button" role="radio" aria-checked="${active}" data-reason="${r.id}"
-                  class="${baseBtn} ${active ? activeReason : idleReason}">${r.label}</button>`;
-      }).join('');
-    }
-
-    function renderVideo(reason) {
-      $('video-title').textContent = reason.title;
-      $('video-sub').textContent = reason.sub;
-
-      if (VIDEO_URL) {
-        $('video-slot').innerHTML = `<video class="absolute inset-0 w-full h-full object-cover" src="${VIDEO_URL}" controls playsinline preload="metadata"></video>`;
-        return;
+      const video = $('video');
+      if (name === 'before') {
+        if (!video.getAttribute('src')) video.src = VIDEO_SRC; // load lazily, first time the screen opens
+        video.currentTime = 0;
+        video.play().catch(() => {});
+      } else {
+        video.pause();
       }
 
-      $('video-slot').innerHTML = `
-        <button type="button" class="group absolute inset-0 w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-800 to-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-500" aria-label="Play video: ${reason.title}">
-          <span class="flex items-center justify-center w-16 h-16 rounded-full bg-accent-500 shadow-lg transition group-hover:scale-105 group-hover:bg-accent-600">
-            <svg viewBox="0 0 24 24" class="w-7 h-7 ml-1 text-white" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>
-          </span>
-          <span class="absolute bottom-3 right-3 rounded-md bg-black/60 px-2 py-0.5 text-xs text-white">${reason.length}</span>
-          <span class="absolute top-3 left-3 rounded-md bg-white/10 px-2 py-0.5 text-[11px] uppercase tracking-wider text-white/70">Video placeholder</span>
-        </button>`;
+      const heading = el.querySelector('h1');
+      if (heading) heading.focus({ preventScroll: true });
     }
 
-    function renderActions() {
-      $('actions').innerHTML = ACTIONS.map(a => {
-        const cls = a.primary
-          ? 'border-accent-500 bg-accent-500 text-white hover:bg-accent-600 hover:border-accent-600'
-          : 'border-gray-200 bg-white text-gray-800 hover:border-gray-300 hover:bg-gray-50';
-        return `<button type="button" data-action="${a.id}" class="${baseBtn} text-center ${cls}">${a.label}</button>`;
-      }).join('');
+    function go(name) {
+      state.stack.push(name);
+      history.pushState({ depth: state.stack.length }, '');
+      show(name, 'forward');
     }
 
-    function showStep(id) {
-      const el = $(id);
-      if (el.classList.contains('hidden')) {
-        el.classList.remove('hidden');
-        el.classList.add('fade-in');
-      }
+    function backTo(depth) {
+      const delta = state.stack.length - depth;
+      if (delta > 0) history.go(-delta);
     }
 
-    function hideOutcome() {
-      $('outcome').classList.add('hidden');
-      $('actions').querySelectorAll('button').forEach(b => b.removeAttribute('aria-pressed'));
-    }
+    window.addEventListener('popstate', (e) => {
+      const depth = (e.state && e.state.depth) || 1;
+      if (depth > state.stack.length) { history.go(state.stack.length - depth); return; }
+      state.stack.length = depth;
+      // Once an outcome is confirmed, stepping back lands on the order, not the decision screens.
+      if (state.outcome && depth > 1) { history.go(-(depth - 1)); return; }
+      show(state.stack[depth - 1], 'back');
+    });
+    history.replaceState({ depth: 1 }, '');
 
-    $('reasons').addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-reason]');
-      if (!btn) return;
-      selectedReason = btn.dataset.reason;
-      renderReasons();
-      renderVideo(REASONS.find(r => r.id === selectedReason));
-      hideOutcome();
-      showStep('step2');
-      showStep('step3');
-      $('step2').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('back').addEventListener('click', () => {
+      const current = state.stack[state.stack.length - 1];
+      backTo(current === 'outcome' ? 1 : state.stack.length - 1);
     });
 
-    $('actions').addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-action]');
-      if (!btn) return;
-      const action = ACTIONS.find(a => a.id === btn.dataset.action);
-      $('actions').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === btn));
-      $('outcome-msg').textContent = action.msg;
-      const out = $('outcome');
-      out.classList.remove('hidden', 'fade-in');
-      void out.offsetWidth; // restart animation
-      out.classList.add('fade-in');
-      console.info('[concept] outcome logged', { productId: 'commuter-backpack', reason: selectedReason, outcome: action.id });
+    // ---------- Screen 1: Order ----------
+    document.querySelectorAll('[data-product-img]').forEach(img => { img.src = PRODUCT_IMG; img.loading = 'eager'; });
+
+    $('track').addEventListener('click', (e) => {
+      const open = $('tracking').hidden;
+      $('tracking').hidden = !open;
+      e.currentTarget.setAttribute('aria-expanded', open);
+      e.currentTarget.textContent = open ? 'Hide tracking' : 'Track order';
     });
 
-    $('reset').addEventListener('click', () => {
-      selectedReason = null;
-      renderReasons();
-      hideOutcome();
-      ['step2', 'step3'].forEach(id => $(id).classList.add('hidden'));
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
+    $('start-return').addEventListener('click', () => go('reason'));
 
-    function renderFlow() {
-      const arrow = `
-        <li class="flex justify-center items-center py-2 lg:py-0 lg:px-2 text-accent-500" aria-hidden="true">
-          <svg viewBox="0 0 24 24" class="w-5 h-5 rotate-90 lg:rotate-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </li>`;
-      $('flow').innerHTML = FLOW.map((text, i) => `
-        <li class="flex-1 rounded-2xl border border-gray-200 bg-white p-5 text-center lg:min-h-[8.5rem] flex flex-col items-center justify-center">
-          <span class="flex items-center justify-center w-7 h-7 rounded-full bg-accent-100 text-accent-700 text-xs font-semibold">${i + 1}</span>
-          <span class="mt-3 text-sm font-medium leading-snug text-gray-800">${text}</span>
-        </li>${i < FLOW.length - 1 ? arrow : ''}`).join('');
+    function renderOrderStatus() {
+      const notice = state.outcome ? outcomeFor(state.outcome, REASONS[state.reason]).notice : null;
+      $('order-notice').classList.toggle('hidden', !notice);
+      $('order-notice-text').textContent = notice ? notice.text : '';
+      // An open return or exchange replaces the "Start a return" action.
+      $('start-return').classList.toggle('hidden', !!notice);
+      $('order-actions').classList.toggle('grid-cols-2', !notice);
     }
 
-    renderReasons();
-    renderActions();
-    renderFlow();
+    // ---------- Screen 2: Reason ----------
+    $('reasons').innerHTML = Object.entries(REASONS).map(([id, r]) => `
+      <label class="flex items-center gap-3 px-4 min-h-[56px] cursor-pointer transition-colors hover:bg-gray-50 has-[:checked]:bg-gray-50">
+        <input type="radio" name="reason" value="${id}" class="peer sr-only" />
+        <span class="flex-none w-5 h-5 rounded-full border-[1.5px] border-gray-300 bg-white transition-all peer-checked:border-[6px] peer-checked:border-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand peer-focus-visible:ring-offset-2"></span>
+        <span class="text-[15px]">${r.label}</span>
+      </label>`).join('');
+
+    $('reasons').addEventListener('change', (e) => {
+      state.reason = e.target.value;
+      $('continue').disabled = false;
+    });
+
+    $('continue').addEventListener('click', () => {
+      const r = REASONS[state.reason];
+      $('before-title').textContent = r.title;
+      $('before-body').textContent = r.body;
+      $('exchange-btn').textContent = r.exchange.label;
+      go('before');
+    });
+
+    // ---------- Screen 3: Before you go ----------
+    const video = $('video');
+    video.poster = PRODUCT_IMG;
+    video.addEventListener('error', () => { video.hidden = true; $('video-fallback').hidden = false; });
+
+    document.querySelectorAll('[data-outcome]').forEach(btn => btn.addEventListener('click', () => {
+      state.outcome = btn.dataset.outcome;
+      const o = outcomeFor(state.outcome, REASONS[state.reason]);
+      $('outcome-icon').innerHTML = o.icon;
+      $('outcome-title').textContent = o.title;
+      $('outcome-body').textContent = o.body;
+      $('outcome-rows').innerHTML = o.rows.map(([k, v]) =>
+        `<div class="flex justify-between gap-4 px-4 py-3.5"><dt class="flex-none text-gray-500">${k}</dt><dd class="text-right font-medium">${v}</dd></div>`).join('');
+      $('outcome-note').textContent = o.note;
+      renderOrderStatus();
+
+      const entry = { orderId: ORDER.id, productId: ORDER.productId, reason: state.reason, video: VIDEO_SRC, outcome: state.outcome, at: new Date().toISOString() };
+      window.outcomeLog.push(entry);
+      console.info('[returns] outcome logged', entry);
+
+      go('outcome');
+    }));
+
+    // ---------- Screen 4: Outcome ----------
+    $('done').addEventListener('click', () => backTo(1));
+
+    // ---------- Restart (outside the phone) ----------
+    $('restart').addEventListener('click', () => {
+      state.reason = null;
+      state.outcome = null;
+      document.querySelectorAll('input[name="reason"]').forEach(i => { i.checked = false; });
+      $('continue').disabled = true;
+      $('tracking').hidden = true;
+      $('track').textContent = 'Track order';
+      $('track').setAttribute('aria-expanded', 'false');
+      renderOrderStatus();
+      if (state.stack.length > 1) backTo(1); else show('order', 'back');
+    });
   </script>
 </body>
 </html>
