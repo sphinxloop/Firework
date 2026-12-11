@@ -172,9 +172,9 @@
               <h1 id="before-title" class="h1" tabindex="-1"></h1>
               <p id="before-body" class="mt-2 text-[15px] leading-relaxed text-gray-600"></p>
 
-              <div id="video-card" class="mt-5 mx-auto w-[66%] max-w-[260px]">
+              <div class="video-card mt-5 mx-auto w-[66%] max-w-[260px]">
                 <div class="relative aspect-[9/16] rounded-2xl overflow-hidden bg-gray-100">
-                  <video id="video" class="absolute inset-0 w-full h-full object-cover" playsinline muted autoplay loop controls preload="metadata"></video>
+                  <video class="absolute inset-0 w-full h-full object-cover" playsinline muted autoplay loop controls preload="metadata"></video>
                 </div>
                 <p class="mt-2 flex items-center gap-1.5 text-[11px] text-gray-400">
                   <span class="w-1 h-1 rounded-full bg-brand" aria-hidden="true"></span>Video by Firework
@@ -185,6 +185,37 @@
                 <button type="button" data-outcome="keep" class="btn btn-primary">I’ll keep it</button>
                 <button type="button" data-outcome="exchange" id="exchange-btn" class="btn btn-secondary"></button>
                 <button type="button" data-outcome="return" class="w-full py-3 text-[15px] text-gray-600 underline underline-offset-4 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-full">Continue with return</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Screen 3b: Colour exchange (reason: Colour looks different) -->
+          <section data-screen="colour" hidden aria-labelledby="colour-title">
+            <div class="px-5 pt-6 pb-10">
+              <p class="eyebrow">Before you go</p>
+              <h1 id="colour-title" class="h1" tabindex="-1">Want a different colour? Swap it for free</h1>
+              <p class="mt-2 text-[15px] leading-relaxed text-gray-600">Pick a new colour and we’ll collect the Charcoal when it arrives.</p>
+
+              <div id="colour-video-section" hidden class="mt-7">
+                <h2 class="text-[15px] font-semibold">See every colour in daylight</h2>
+                <div class="video-card mt-3 mx-auto w-[66%] max-w-[260px]">
+                  <div class="relative aspect-[9/16] rounded-2xl overflow-hidden bg-gray-100">
+                    <video class="absolute inset-0 w-full h-full object-cover" playsinline muted autoplay loop controls preload="metadata"></video>
+                  </div>
+                  <p class="mt-2 flex items-center gap-1.5 text-[11px] text-gray-400">
+                    <span class="w-1 h-1 rounded-full bg-brand" aria-hidden="true"></span>Video by Firework
+                  </p>
+                </div>
+              </div>
+
+              <fieldset class="mt-7">
+                <legend class="text-[15px] font-semibold">Choose a colour</legend>
+                <div id="colours" class="mt-3 grid grid-cols-2 gap-3"></div>
+              </fieldset>
+
+              <div class="mt-7 space-y-3">
+                <button id="exchange-colour" type="button" class="btn btn-primary" disabled>Exchange colour</button>
+                <button id="colour-continue-return" type="button" class="w-full py-3 text-[15px] text-gray-600 underline underline-offset-4 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-full">Continue return</button>
               </div>
             </div>
           </section>
@@ -231,12 +262,21 @@
   <script>
     // Return reason -> video. Set a reason to null to go straight to the return confirmation.
     // If a mapped file isn't in /videos yet, that reason also skips the video screen.
+    // "colour" always opens the colour exchange screen; its video only appears there once the file exists.
     const REASON_VIDEOS = {
       laptop: 'videos/video-1.mp4',   // Laptop doesn't fit
       small:  'videos/video-2.mp4',   // Smaller than expected
-      colour: 'videos/video-3.mp4',   // Colour looks different
+      colour: 'videos/video-3.mp4',   // Colour looks different ("See every colour in daylight")
       mind:   null                    // Changed my mind
     };
+
+    // Colour exchange options. The one matching the order's colour is shown as "Your colour".
+    const COLOURS = [
+      { name: 'Charcoal',   hex: '#3A3B3D' },
+      { name: 'Sage Green', hex: '#9DAF8E' },
+      { name: 'Dusty Rose', hex: '#D8AAA6' },
+      { name: 'Navy',       hex: '#1F2B45' }
+    ];
 
     const PRODUCT_IMG = 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800&q=80&auto=format&fit=crop';
 
@@ -248,8 +288,7 @@
                 body: 'Slide it into the padded rear sleeve first, then loosen the side compression straps for the last few centimetres.', exchange: SIZE_UP },
       small:  { label: 'Smaller than expected',  title: 'It holds more than it looks, here’s a full day packed',
                 body: 'A 15.6″ laptop, charger, lunch, a light jacket and a 1L bottle, with room to spare.', exchange: SIZE_UP },
-      colour: { label: 'Colour looks different', title: 'Charcoal reads darker on screens, here it is in daylight',
-                body: 'The same bag indoors, outdoors and under office lighting.', exchange: { label: 'Exchange for Sand', item: 'Commuter Backpack 24L', variant: 'Sand' } },
+      colour: { label: 'Colour looks different' }, // uses the colour exchange screen
       mind:   { label: 'Changed my mind',        title: 'Before you send it back, a quick look at what it does',
                 body: 'A quick look at the hidden pockets, the luggage pass-through and the weatherproof base.', exchange: SIZE_UP }
     };
@@ -261,7 +300,9 @@
     };
 
     function outcomeFor(id, reason) {
-      const ex = reason.exchange;
+      const ex = state.reason === 'colour'
+        ? { item: ORDER.product, variant: state.colour }
+        : reason.exchange;
       const exName = ex.variant === 'Charcoal' ? ex.item : `${ex.item} in ${ex.variant}`;
       return {
         keep: {
@@ -275,7 +316,7 @@
           icon: ICONS.swap, title: 'Exchange requested',
           body: `${exName} ships in 2 days.`,
           rows: [['Exchange ID', 'EX-20931'], ['New item', `${ex.item} – ${ex.variant}`], ['Ships by', 'Sun, 13 Dec'], ['Price difference', 'None']],
-          note: 'Our courier will collect your 24L when they deliver the new one. We’ll email tracking details once it ships.',
+          note: 'Our courier will collect your current backpack when they deliver the new one. We’ll email tracking details once it ships.',
           notice: { text: 'Exchange in progress · Ships by Sun, 13 Dec' }
         },
         return: {
@@ -291,7 +332,7 @@
     // ---------- State & navigation ----------
     const $ = (id) => document.getElementById(id);
     const screens = Object.fromEntries([...document.querySelectorAll('[data-screen]')].map(s => [s.dataset.screen, s]));
-    const state = { stack: ['order'], reason: null, video: null, outcome: null };
+    const state = { stack: ['order'], reason: null, video: null, colour: null, outcome: null };
     window.outcomeLog = [];
 
     function show(name, dir) {
@@ -302,12 +343,12 @@
       $('scroller').scrollTop = 0;
       $('back').classList.toggle('invisible', name === 'order');
 
-      const video = $('video');
-      if (name === 'before') {
-        video.currentTime = 0;
-        video.play().catch(() => {});
-      } else {
-        video.pause();
+      // Play the video on the screen being shown (if it has one and it's visible); pause the rest.
+      document.querySelectorAll('video').forEach(v => v.pause());
+      const v = el.querySelector('video');
+      if (v && v.getAttribute('src') && !v.closest('[hidden]')) {
+        v.currentTime = 0;
+        v.play().catch(() => {});
       }
 
       const heading = el.querySelector('h1');
@@ -392,9 +433,19 @@
       btn.disabled = false;
 
       state.video = src;
+
+      if (state.reason === 'colour') { // colour exchange screen, with the daylight video on top when it exists
+        const colourVideo = screens.colour.querySelector('video');
+        $('colour-video-section').hidden = !src;
+        if (src && colourVideo.getAttribute('src') !== src) colourVideo.src = src;
+        go('colour');
+        return;
+      }
+
       if (!src) { confirmOutcome('return'); return; } // no video for this reason: straight to confirmation
 
       const r = REASONS[state.reason];
+      const video = screens.before.querySelector('video');
       $('before-title').textContent = r.title;
       $('before-body').textContent = r.body;
       $('exchange-btn').textContent = r.exchange.label;
@@ -402,12 +453,42 @@
       go('before');
     });
 
+    // ---------- Videos (Before you go + colour screen) ----------
+    document.querySelectorAll('video').forEach(v => {
+      v.muted = true;          // iOS only autoplays inline when muted is set as a property too
+      v.defaultMuted = true;
+      v.poster = PRODUCT_IMG;
+      // Never show a broken player: hide the whole video block if the file fails to load.
+      v.addEventListener('error', () => {
+        (v.closest('#colour-video-section') || v.closest('.video-card')).hidden = true;
+      });
+    });
+
+    // ---------- Screen 3b: Colour exchange ----------
+    $('colours').innerHTML = COLOURS.map(c => {
+      const current = c.name === ORDER.variant;
+      return `
+      <label class="relative flex flex-col gap-3 rounded-2xl border border-gray-200 p-4 transition-colors ${current ? 'bg-gray-50 cursor-default' : 'cursor-pointer hover:border-gray-400'} has-[:checked]:border-brand has-[:checked]:ring-1 has-[:checked]:ring-brand has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand">
+        <input type="radio" name="colour" value="${c.name}" class="peer sr-only" ${current ? 'disabled' : ''} />
+        <span class="w-10 h-10 rounded-full ring-1 ring-inset ring-black/10" style="background:${c.hex}" aria-hidden="true"></span>
+        <span>
+          <span class="block text-[15px] font-medium">${c.name}</span>
+          <span class="block mt-0.5 text-[13px] text-gray-500">${current ? 'Your colour' : 'In stock'}</span>
+        </span>
+        <span class="absolute top-3 right-3 hidden peer-checked:flex w-5 h-5 rounded-full bg-brand text-white items-center justify-center" aria-hidden="true">
+          <svg viewBox="0 0 20 20" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10.5l3 3 7-7"/></svg>
+        </span>
+      </label>`;
+    }).join('');
+
+    $('colours').addEventListener('change', (e) => {
+      state.colour = e.target.value;
+      $('exchange-colour').disabled = false;
+    });
+    $('exchange-colour').addEventListener('click', () => confirmOutcome('exchange'));
+    $('colour-continue-return').addEventListener('click', () => confirmOutcome('return'));
+
     // ---------- Screen 3: Before you go ----------
-    const video = $('video');
-    video.muted = true;          // iOS only autoplays inline when muted is set as a property too
-    video.defaultMuted = true;
-    video.poster = PRODUCT_IMG;
-    video.addEventListener('error', () => { $('video-card').hidden = true; }); // never show a broken player
 
     document.querySelectorAll('[data-outcome]').forEach(btn =>
       btn.addEventListener('click', () => confirmOutcome(btn.dataset.outcome)));
@@ -423,7 +504,7 @@
       $('outcome-note').textContent = o.note;
       renderOrderStatus();
 
-      const entry = { orderId: ORDER.id, productId: ORDER.productId, reason: state.reason, video: state.video, outcome: state.outcome, at: new Date().toISOString() };
+      const entry = { orderId: ORDER.id, productId: ORDER.productId, reason: state.reason, video: state.video, outcome: state.outcome, newColour: state.outcome === 'exchange' ? state.colour : null, at: new Date().toISOString() };
       window.outcomeLog.push(entry);
       console.info('[returns] outcome logged', entry);
 
@@ -437,9 +518,11 @@
     $('restart').addEventListener('click', () => {
       state.reason = null;
       state.video = null;
+      state.colour = null;
       state.outcome = null;
-      document.querySelectorAll('input[name="reason"]').forEach(i => { i.checked = false; });
+      document.querySelectorAll('input[name="reason"], input[name="colour"]').forEach(i => { i.checked = false; });
       $('continue').disabled = true;
+      $('exchange-colour').disabled = true;
       $('tracking').hidden = true;
       $('track').textContent = 'Track order';
       $('track').setAttribute('aria-expanded', 'false');
