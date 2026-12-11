@@ -43,10 +43,13 @@
 </head>
 <body class="bg-[#F2F2F0] text-ink font-sans antialiased">
 
-  <div class="sm:min-h-[100dvh] sm:flex sm:flex-col sm:items-center sm:justify-center sm:py-10">
+  <div id="stage" class="sm:min-h-[100dvh] sm:flex sm:flex-col sm:items-center sm:justify-center sm:py-6">
 
-    <!-- Device frame (frame only shows from sm up; on a real phone the app is full screen) -->
-    <div class="sm:w-[390px] sm:h-[min(844px,calc(100dvh-150px))] sm:min-h-[640px] sm:rounded-[56px] sm:bg-[#111] sm:p-[11px] sm:shadow-[0_40px_80px_-30px_rgba(0,0,0,0.35)]">
+    <!-- Device frame (frame only shows from sm up; on a real phone the app is full screen).
+         The phone is always drawn at true size (390x844 screen + 11px bezel = 412x866) and then
+         scaled uniformly to fit the window, so it keeps real iPhone proportions on any laptop. -->
+    <div id="device-holder" class="sm:flex-none">
+    <div id="device" class="sm:w-[412px] sm:h-[866px] sm:origin-top-left sm:rounded-[56px] sm:bg-[#111] sm:p-[11px] sm:shadow-[0_40px_80px_-30px_rgba(0,0,0,0.35)]">
       <div id="app" class="relative h-[100dvh] sm:h-full sm:rounded-[45px] overflow-hidden bg-white flex flex-col">
 
         <!-- Status bar (frame only) -->
@@ -241,9 +244,38 @@
         </div>
       </div>
     </div>
+    </div>
+    <script>
+      // Scale the phone to fit the window without changing its proportions.
+      (function () {
+        const W = 412, H = 866;
+        const stage = document.getElementById('stage');
+        const holder = document.getElementById('device-holder');
+        const device = document.getElementById('device');
+        function fit() {
+          if (window.innerWidth < 640) { // real phones: no frame, full screen
+            device.style.transform = holder.style.width = holder.style.height = '';
+            return;
+          }
+          // Room left for the phone = window height minus page padding and the "How it works" row.
+          const cs = getComputedStyle(stage);
+          const how = document.getElementById('how');
+          const reserved = (parseFloat(cs.paddingTop) || 24) + (parseFloat(cs.paddingBottom) || 24) + (how ? how.offsetHeight : 80);
+          const s = Math.min(1, (window.innerHeight - reserved) / H, (window.innerWidth - 48) / W);
+          const scale = Math.max(s, 0.5);
+          device.style.transform = `scale(${scale})`;
+          holder.style.width = `${W * scale}px`;
+          holder.style.height = `${H * scale}px`;
+        }
+        fit(); // first pass straight away to avoid a flash of a full-size phone
+        document.addEventListener('DOMContentLoaded', fit);
+        window.addEventListener('load', fit); // again once fonts and Tailwind styles are in
+        window.addEventListener('resize', fit);
+      })();
+    </script>
 
     <!-- How it works -->
-    <div class="px-6 py-8 sm:pt-7 sm:pb-0 max-w-[620px] mx-auto text-center">
+    <div id="how" class="px-6 py-8 sm:pt-5 sm:pb-0 max-w-[920px] mx-auto text-center">
       <p class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[12px] text-gray-500">
         <span class="font-semibold text-gray-700">How it works:</span>
         <span>Returns portal sends product + reason</span>
