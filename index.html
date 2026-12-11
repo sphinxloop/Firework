@@ -172,21 +172,14 @@
               <h1 id="before-title" class="h1" tabindex="-1"></h1>
               <p id="before-body" class="mt-2 text-[15px] leading-relaxed text-gray-600"></p>
 
-              <div class="mt-5 relative aspect-square rounded-2xl overflow-hidden bg-gray-100">
-                <video id="video" class="absolute inset-0 w-full h-full object-cover" muted autoplay playsinline loop controls preload="metadata"></video>
-                <div id="video-fallback" hidden class="absolute inset-0">
-                  <img data-product-img alt="" class="absolute inset-0 w-full h-full object-cover" />
-                  <span class="absolute inset-0 bg-black/20"></span>
-                  <span class="absolute inset-0 flex items-center justify-center">
-                    <span class="w-16 h-16 rounded-full bg-white flex items-center justify-center shadow-sm">
-                      <svg viewBox="0 0 24 24" class="w-6 h-6 ml-1 text-ink" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>
-                    </span>
-                  </span>
+              <div id="video-card" class="mt-5 mx-auto w-[66%] max-w-[260px]">
+                <div class="relative aspect-[9/16] rounded-2xl overflow-hidden bg-gray-100">
+                  <video id="video" class="absolute inset-0 w-full h-full object-cover" playsinline muted autoplay loop controls preload="metadata"></video>
                 </div>
+                <p class="mt-2 flex items-center gap-1.5 text-[11px] text-gray-400">
+                  <span class="w-1 h-1 rounded-full bg-brand" aria-hidden="true"></span>Video by Firework
+                </p>
               </div>
-              <p class="mt-2 flex items-center gap-1.5 text-[11px] text-gray-400">
-                <span class="w-1 h-1 rounded-full bg-brand" aria-hidden="true"></span>Video by Firework
-              </p>
 
               <div class="mt-7 space-y-3">
                 <button type="button" data-outcome="keep" class="btn btn-primary">I’ll keep it</button>
@@ -236,8 +229,16 @@
   </div>
 
   <script>
+    // Return reason -> video. Set a reason to null to go straight to the return confirmation.
+    // If a mapped file isn't in /videos yet, that reason also skips the video screen.
+    const REASON_VIDEOS = {
+      laptop: 'videos/video-1.mp4',   // Laptop doesn't fit
+      small:  'videos/video-2.mp4',   // Smaller than expected
+      colour: 'videos/video-3.mp4',   // Colour looks different
+      mind:   null                    // Changed my mind
+    };
+
     const PRODUCT_IMG = 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800&q=80&auto=format&fit=crop';
-    const VIDEO_SRC = '/fit-video.mp4';
 
     const ORDER = { id: 'NL-10482', productId: 'NL-CB24-CHR', product: 'Commuter Backpack 24L', variant: 'Charcoal', price: '₹4,499' };
 
@@ -250,7 +251,7 @@
       colour: { label: 'Colour looks different', title: 'Charcoal reads darker on screens, here it is in daylight',
                 body: 'The same bag indoors, outdoors and under office lighting.', exchange: { label: 'Exchange for Sand', item: 'Commuter Backpack 24L', variant: 'Sand' } },
       mind:   { label: 'Changed my mind',        title: 'Before you send it back, a quick look at what it does',
-                body: 'Forty seconds on the hidden pockets, the luggage pass-through and the weatherproof base.', exchange: SIZE_UP }
+                body: 'A quick look at the hidden pockets, the luggage pass-through and the weatherproof base.', exchange: SIZE_UP }
     };
 
     const ICONS = {
@@ -290,7 +291,7 @@
     // ---------- State & navigation ----------
     const $ = (id) => document.getElementById(id);
     const screens = Object.fromEntries([...document.querySelectorAll('[data-screen]')].map(s => [s.dataset.screen, s]));
-    const state = { stack: ['order'], reason: null, outcome: null };
+    const state = { stack: ['order'], reason: null, video: null, outcome: null };
     window.outcomeLog = [];
 
     function show(name, dir) {
@@ -303,7 +304,6 @@
 
       const video = $('video');
       if (name === 'before') {
-        if (!video.getAttribute('src')) video.src = VIDEO_SRC; // load lazily, first time the screen opens
         video.currentTime = 0;
         video.play().catch(() => {});
       } else {
@@ -374,21 +374,46 @@
       $('continue').disabled = false;
     });
 
-    $('continue').addEventListener('click', () => {
+    // Resolves to the video URL if the mapped file exists, otherwise null. Checked once per file.
+    const videoChecks = {};
+    function videoFor(reason) {
+      const src = REASON_VIDEOS[reason];
+      if (!src) return Promise.resolve(null);
+      return videoChecks[src] ??= fetch(src, { method: 'HEAD' })
+        .then(res => res.ok && !(res.headers.get('content-type') || '').includes('text/html') ? src : null)
+        .catch(() => null);
+    }
+    Object.keys(REASON_VIDEOS).forEach(videoFor); // check up front so Continue feels instant
+
+    $('continue').addEventListener('click', async () => {
+      const btn = $('continue');
+      btn.disabled = true;
+      const src = await videoFor(state.reason);
+      btn.disabled = false;
+
+      state.video = src;
+      if (!src) { confirmOutcome('return'); return; } // no video for this reason: straight to confirmation
+
       const r = REASONS[state.reason];
       $('before-title').textContent = r.title;
       $('before-body').textContent = r.body;
       $('exchange-btn').textContent = r.exchange.label;
+      if (video.getAttribute('src') !== src) video.src = src;
       go('before');
     });
 
     // ---------- Screen 3: Before you go ----------
     const video = $('video');
+    video.muted = true;          // iOS only autoplays inline when muted is set as a property too
+    video.defaultMuted = true;
     video.poster = PRODUCT_IMG;
-    video.addEventListener('error', () => { video.hidden = true; $('video-fallback').hidden = false; });
+    video.addEventListener('error', () => { $('video-card').hidden = true; }); // never show a broken player
 
-    document.querySelectorAll('[data-outcome]').forEach(btn => btn.addEventListener('click', () => {
-      state.outcome = btn.dataset.outcome;
+    document.querySelectorAll('[data-outcome]').forEach(btn =>
+      btn.addEventListener('click', () => confirmOutcome(btn.dataset.outcome)));
+
+    function confirmOutcome(outcome) {
+      state.outcome = outcome;
       const o = outcomeFor(state.outcome, REASONS[state.reason]);
       $('outcome-icon').innerHTML = o.icon;
       $('outcome-title').textContent = o.title;
@@ -398,12 +423,12 @@
       $('outcome-note').textContent = o.note;
       renderOrderStatus();
 
-      const entry = { orderId: ORDER.id, productId: ORDER.productId, reason: state.reason, video: VIDEO_SRC, outcome: state.outcome, at: new Date().toISOString() };
+      const entry = { orderId: ORDER.id, productId: ORDER.productId, reason: state.reason, video: state.video, outcome: state.outcome, at: new Date().toISOString() };
       window.outcomeLog.push(entry);
       console.info('[returns] outcome logged', entry);
 
       go('outcome');
-    }));
+    }
 
     // ---------- Screen 4: Outcome ----------
     $('done').addEventListener('click', () => backTo(1));
@@ -411,6 +436,7 @@
     // ---------- Restart (outside the phone) ----------
     $('restart').addEventListener('click', () => {
       state.reason = null;
+      state.video = null;
       state.outcome = null;
       document.querySelectorAll('input[name="reason"]').forEach(i => { i.checked = false; });
       $('continue').disabled = true;
